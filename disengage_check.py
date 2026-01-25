@@ -34,4 +34,4 @@ test = robot.robot(legs,tail)
 
 time.sleep(0.1)
 
-test.disengage()
+test.disengage() #check for disengage functionality

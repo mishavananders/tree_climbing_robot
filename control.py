@@ -1,4 +1,5 @@
 import time
+import math as m
 duty_min = 0.027 #pulse never gets smaller than this
 duty_max = 0.971 #pulse never gets greater than this
 slope = 360/(duty_max-duty_min) #uses max and min to calculate full 360 range
@@ -45,23 +46,35 @@ def set_speed (leg, speed=0): #define the servo speed function
     else: #if negative speed input
         servo.throttle = zero_min + (speed*throttle_range) #adjust for usable min and max of input range
 
-def nudge (leg, target, tolerance=5):
+def nudge (leg, target, tolerance=5): #set leg, target value, and tolerance is the range of acceptable angles for the target
     #print("test")
-    angle = get_position(leg)
+    angle = get_position(leg) #record position
     #print(angle)
-    while (abs(angle-target)>tolerance) : #check sin/cos?
+    while (abs(angle-target)>tolerance) : #check sin/cos? #if the difference between angle and target is more than acceptable, nudge
         last = angle
-        if (last > target):
+        if (last > target): #if last is more than target go backwards
             #print("rev")
             set_speed(leg, -0.025)
-        else:
+        else: #if less than target go forwards
             #print("fwd")
             set_speed(leg, 0.025)
         time.sleep (0.05)
         #set_speed(leg,0)
         angle = -1
-        while(angle < 0) :
+        while(angle < 0) : #any negative value signifies an error or incomplete calculation that is unusable
             time.sleep (0.05)
             angle = get_position(leg)
         #print(last,angle,target)
-    set_speed(leg,0)
+    set_speed(leg,0) #once within tolerance, stop
+
+def get_target (frequency, current_time, shift):
+    phase = frequency*current_time+shift/360 #set 1 phase/cycle to a full 360 degrees, starting at some shift
+    phase+=0.583 #offset by latch position
+    phase -= m.floor(phase) #round down to base integer and take away that integer. If phase < 1, it will round to 0, and take away nothing. If phase > 1, it will round to 1 and take away 1, to reset the phase etc.
+    if phase<0.6666: #slow push down: from start to 2/3
+        target = 270*phase #speed of push
+    else: #fast return back in last 1/3 of cycle
+        target = 540*phase-180 #higher slope (540) starting at 180 degrees
+
+    return target #send back target position based on phase time
+

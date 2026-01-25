@@ -36,10 +36,10 @@ test = robot.robot(legs,tail)
 
 time.sleep(0.1)
 for leg in legs :
-    control.set_speed(leg,0.025)
-for trial in range(60) :
-    current = [control.get_position(leg) for leg in legs]
-    print("%d, %g, %g, %g, %g"%(trial,current[0],current[1],current[2],current[3]))
+    control.set_speed(leg,0.025) #move all legs at same throttle
+for trial in range(60) : #measure 60 times
+    current = [control.get_position(leg) for leg in legs] #record measure
+    print("%d, %g, %g, %g, %g"%(trial,current[0],current[1],current[2],current[3])) #print measure
     time.sleep(0.1)
 for leg in legs :
-    control.set_speed(leg,0)
+    control.set_speed(leg,0) #stop once complete

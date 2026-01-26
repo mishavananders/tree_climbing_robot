@@ -27,14 +27,25 @@ class robot:
 
     def pid_latch(self):
         start_time = time.time()
-        self.legs[0].pid.setpoint = 0
-        self.legs[1].pid.setpoint = 180
-        self.legs[2].pid.setpoint = 180
-        self.legs[3].pid.setpoint = 0
+        target_03 = control.get_target (1.0, 0.583, 0)
+        target_12 = control.get_target (1.0, 0.583, 180)
+        self.legs[0].pid.setpoint = target_03
+        self.legs[1].pid.setpoint = target_12
+        self.legs[2].pid.setpoint = target_12
+        self.legs[3].pid.setpoint = target_03
+        for leg in self.legs:
+            leg.pid.reset()
         while time.time() - start_time < 5 :
             angles = [control.get_position(leg) for leg in self.legs]
-            for i in range(4):
-                control.set_speed(self.legs[i],self.legs[i].pid(angles[i]))
+            if min(angles) < 0:
+                pass
+            else:
+                pid_vals = [self.legs[i].pid(angles[i]) for i in range(4)]
+                for i in range(4):
+                    control.set_speed(self.legs[i],pid_vals[i])
+                print(target_03,angles[0],pid_vals[0])
+            time.sleep (0.02)
+        self.stop()
 
     def gait (self, current_time):
         #get target for each leg

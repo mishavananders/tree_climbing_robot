@@ -12,8 +12,10 @@ import robot
 kit = ServoKit(channels=8)
 
 output_limit = 0.025
-Kp = 0.0
-Ki = 0.01
+tau = 0.06 #signal delay time (s)
+Kw = 3742 #slope of dgs/s versus throttle input
+Kp = 0.236/Kw/tau
+Ki = 0.0228/Kw/tau/tau
 Kd = 0.0
 
 def angle_clip(angle):
@@ -59,7 +61,7 @@ legs = [L0,L1,L2,L3]
 
 test = robot.robot(legs,tail,frequency=0.1)
 
-test.disengage()
+test.pid_disengage()
 
 time.sleep(1)
 

@@ -18,6 +18,26 @@ class robot:
         for leg in self.legs:
             control.nudge(leg, 270) #nudge until in lifted position; about 270 degrees
 
+    def pid_disengage (self,duration=5,interval=0.02): #go for 5 seconds, check every 0.02 secs
+        start_time = time.time() #reset time
+        self.legs[0].pid.setpoint = 270 #go to raised position
+        self.legs[1].pid.setpoint = 270
+        self.legs[2].pid.setpoint = 270
+        self.legs[3].pid.setpoint = 270
+        for leg in self.legs:
+            leg.pid.reset() #reset pid controller
+        while time.time() - start_time < duration : #while time not complete
+            angles = [control.get_position(leg) for leg in self.legs] #get the position for every leg
+            if min(angles) < 0: #check for error response (it would send -1)
+                pass #do nothing if error
+            else:
+                pid_vals = [self.legs[i].pid(angles[i]) for i in range(4)] #get pid vals for each leg
+                for i in range(4): #for each leg...
+                    control.set_speed(self.legs[i],pid_vals[i]) #set the speed based on the pid vals
+                # print(time.monotonic(),270,angles[0],pid_vals[0]) # print for testing
+            time.sleep (interval) #wait for the interval time
+        self.stop() #once complete, stop moving
+
     def latch (self):
         # Always in same way. Prepare position for starting gait
         control.nudge(self.legs[0], control.get_target (1.0, 0.583, 0))
@@ -25,17 +45,17 @@ class robot:
         control.nudge(self.legs[2], control.get_target (1.0, 0.583, 180))
         control.nudge(self.legs[3], control.get_target (1.0, 0.583, 0))
 
-    def pid_latch(self):
+    def pid_latch(self,duration=5,interval=0.02): #exactly like pid_disengage, except for setpoints
         start_time = time.time()
-        target_03 = control.get_target (1.0, 0.583, 0)
-        target_12 = control.get_target (1.0, 0.583, 180)
+        target_03 = control.get_target (1.0, 0.583, 0) #go to a single position in the angle measures, at 0.583 into the cycle, where all legs are on tree
+        target_12 = control.get_target (1.0, 0.583, 180) #"", but with a 180 degree shift for alternation
         self.legs[0].pid.setpoint = target_03
         self.legs[1].pid.setpoint = target_12
         self.legs[2].pid.setpoint = target_12
         self.legs[3].pid.setpoint = target_03
         for leg in self.legs:
             leg.pid.reset()
-        while time.time() - start_time < 5 :
+        while time.time() - start_time < duration :
             angles = [control.get_position(leg) for leg in self.legs]
             if min(angles) < 0:
                 pass
@@ -43,8 +63,8 @@ class robot:
                 pid_vals = [self.legs[i].pid(angles[i]) for i in range(4)]
                 for i in range(4):
                     control.set_speed(self.legs[i],pid_vals[i])
-                print(target_03,angles[0],pid_vals[0])
-            time.sleep (0.02)
+                print(time.monotonic(),target_03,angles[0],pid_vals[0]) # for testing
+            time.sleep (interval)
         self.stop()
 
     def gait (self, current_time):

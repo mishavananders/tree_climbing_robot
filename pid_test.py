@@ -11,7 +11,7 @@ import robot
 # 8 for FeatherWing, 16 for Shield/HAT/Bonnet.
 kit = ServoKit(channels=8)
 
-output_limit = 0.025
+output_limit = 0.5
 tau = 0.06 #signal delay time (s)
 Kw = 3742 #slope of dgs/s versus throttle input
 Kp = 0.236/Kw/tau

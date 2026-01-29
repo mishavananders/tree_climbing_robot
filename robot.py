@@ -63,7 +63,7 @@ class robot:
                 pid_vals = [self.legs[i].pid(angles[i]) for i in range(4)]
                 for i in range(4):
                     control.set_speed(self.legs[i],pid_vals[i])
-                print(time.monotonic(),target_03,angles[0],pid_vals[0]) # for testing
+                #print(time.monotonic(),target_03,angles[0],pid_vals[0]) # for testing
             time.sleep (interval)
         self.stop()
 
@@ -75,7 +75,11 @@ class robot:
             self.legs[i].pid.setpoint = targets[i]
         #get angle for each leg
         angles = [control.get_position(leg) for leg in self.legs]
-        #get throttle setting for each leg
-        for i in range(4):
-            control.set_speed(self.legs[i],self.legs[i].pid(angles[i]))
-        #send throttle setting for each leg
+        if min(angles) < 0:
+            pass
+        else:
+            #get throttle setting for each leg
+            #send throttle setting for each leg
+            for i in range(4):
+                control.set_speed(self.legs[i],self.legs[i].pid(angles[i]))
+

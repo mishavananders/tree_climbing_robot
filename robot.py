@@ -82,4 +82,5 @@ class robot:
             #send throttle setting for each leg
             for i in range(4):
                 control.set_speed(self.legs[i],self.legs[i].pid(angles[i]))
+        self.tail.move(control.get_tail_target(self.frequency, current_time, shift=0))
 

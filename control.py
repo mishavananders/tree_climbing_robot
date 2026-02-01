@@ -78,3 +78,18 @@ def get_target (frequency, current_time, shift):
 
     return target #send back target position based on phase time
 
+def get_tail_target (frequency, current_time, shift):
+    phase = frequency*current_time+shift/360 #set 1 phase/cycle to a full 360 degrees, starting at some shift
+    phase+=0.583 #offset by latch position
+    phase -= m.floor(phase)
+    if phase < 0.1666:
+        return 840*phase
+
+    elif phase < 0.5:
+        return 140
+
+    elif phase < 0.6666:
+        return -840*(phase-0.5)+140
+
+    else:
+        return 0

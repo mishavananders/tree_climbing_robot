@@ -18,7 +18,7 @@ class robot:
         for leg in self.legs:
             control.nudge(leg, 270) #nudge until in lifted position; about 270 degrees
 
-    def pid_disengage (self,duration=5,interval=0.02): #go for 5 seconds, check every 0.02 secs
+    def pid_disengage (self,duration=3,interval=0.02): #go for 5 seconds, check every 0.02 secs
         start_time = time.time() #reset time
         self.legs[0].pid.setpoint = 270 #go to raised position
         self.legs[1].pid.setpoint = 270
@@ -34,7 +34,7 @@ class robot:
                 pid_vals = [self.legs[i].pid(angles[i]) for i in range(4)] #get pid vals for each leg
                 for i in range(4): #for each leg...
                     control.set_speed(self.legs[i],pid_vals[i]) #set the speed based on the pid vals
-                # print(time.monotonic(),270,angles[0],pid_vals[0]) # print for testing
+                #print(time.monotonic(),270,angles[0],pid_vals[0]) # print for testing
             time.sleep (interval) #wait for the interval time
         self.stop() #once complete, stop moving
 
@@ -45,7 +45,7 @@ class robot:
         control.nudge(self.legs[2], control.get_target (1.0, 0.583, 180))
         control.nudge(self.legs[3], control.get_target (1.0, 0.583, 0))
 
-    def pid_latch(self,duration=5,interval=0.02): #exactly like pid_disengage, except for setpoints
+    def pid_latch(self,duration=3,interval=0.02): #exactly like pid_disengage, except for setpoints
         start_time = time.time()
         target_03 = control.get_target (1.0, 0.583, 0) #go to a single position in the angle measures, at 0.583 into the cycle, where all legs are on tree
         target_12 = control.get_target (1.0, 0.583, 180) #"", but with a 180 degree shift for alternation

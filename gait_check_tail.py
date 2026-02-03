@@ -11,7 +11,7 @@ import robot
 # 8 for FeatherWing, 16 for Shield/HAT/Bonnet.
 kit = ServoKit(channels=8)
 
-output_limit = 0.1
+output_limit = 1
 tau = 0.06 #signal delay time (s)
 Kw = 3742 #slope of dgs/s versus throttle input
 Kp = 0.236/Kw/tau
@@ -62,7 +62,7 @@ tail = skeleton.tail(S4)
 
 legs = [L0,L1,L2,L3]
 
-test = robot.robot(legs,tail,frequency=0.5)
+test = robot.robot(legs,tail,frequency=0.3)
 
 test.pid_disengage()
 
@@ -71,7 +71,7 @@ time.sleep(1)
 test.pid_latch()
 
 start_time = time.time()
-duration = 10
+duration = 60
 interval = 0.02
 
 for leg in test.legs:

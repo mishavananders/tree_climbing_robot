@@ -47,8 +47,8 @@ class robot:
 
     def pid_latch(self,duration=3,interval=0.02): #exactly like pid_disengage, except for setpoints
         start_time = time.time()
-        target_03 = control.get_target (1.0, 0.583, 0) #go to a single position in the angle measures, at 0.583 into the cycle, where all legs are on tree
-        target_12 = control.get_target (1.0, 0.583, 180) #"", but with a 180 degree shift for alternation
+        target_03 = control.get_target (1.0, 0, 0) #go to a single position in the angle measures, at 0.583 into the cycle, where all legs are on tree
+        target_12 = control.get_target (1.0, 0, 180) #"", but with a 180 degree shift for alternation
         self.legs[0].pid.setpoint = target_03
         self.legs[1].pid.setpoint = target_12
         self.legs[2].pid.setpoint = target_12
@@ -66,6 +66,7 @@ class robot:
                 #print(time.monotonic(),target_03,angles[0],pid_vals[0]) # for testing
             time.sleep (interval)
         self.stop()
+        self.tail.move(0)
 
     def gait (self, current_time):
         #get target for each leg

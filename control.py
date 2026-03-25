@@ -78,6 +78,17 @@ def get_target (frequency, current_time, shift):
 
     return target #send back target position based on phase time
 
+def get_walk_target (frequency, current_time, shift):
+    phase = frequency*current_time+shift/360 #set 1 phase/cycle to a full 360 degrees, starting at some shift
+    phase+=0 #offset by latch position
+    phase -= m.floor(phase) #round down to base integer and take away that integer. If phase < 1, it will round to 0, and take away nothing. If phase > 1, it will round to 1 and take away 1, to reset the phase etc.
+    if phase<0.75: #slow push down: from start to 3/4
+        target = 240*phase #speed of push
+    else: #fast return back in last 1/4 of cycle
+        target = 720*phase-360 #higher slope (540) starting at 180 degrees
+
+    return target #send back target position based on phase time
+
 def get_tail_target (frequency, current_time, shift):
     phase = frequency*current_time+shift/360 #set 1 phase/cycle to a full 360 degrees, starting at some shift
     phase+=0.583 #offset by latch position

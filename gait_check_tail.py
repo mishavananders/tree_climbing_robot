@@ -62,7 +62,7 @@ tail = skeleton.tail(S4)
 
 legs = [L0,L1,L2,L3]
 
-test = robot.robot(legs,tail,frequency=0.05)
+test = robot.robot(legs,tail,frequency=0.5)
 
 test.stop()
 
@@ -73,7 +73,7 @@ time.sleep(1)
 test.pid_latch()
 
 start_time = time.time()
-duration = 30
+duration = 15
 interval = 0.02
 
 for leg in test.legs:
